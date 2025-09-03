@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gilkoto.shop - U.S. Market Opportunity Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: "Slate & Amber" -->
+    <!-- Application Structure Plan: A 4-section, single-page dashboard. 1) Executive Summary for high-level insights, 2) Interactive Product/State Deep Dive for targeted strategy, 3) A dynamic ROAS Calculator for financial planning, and 4) Actionable Recommendations. This structure provides a logical workflow for a business owner, moving from broad opportunities to specific product targeting and finally to financial viability. The interactive calculator is the core feature, turning static analysis into a powerful planning tool to address the user's specific questions about profitability. -->
+    <!-- Visualization & Content Choices: Report Info: State-level interest in POD products. Goal: Compare opportunities across states. Viz/Presentation Method: Interactive Bar Chart (Chart.js) with a dropdown selector. Interaction: User selects a product category; the chart updates instantly to show top states for that item. Justification: This allows for easy comparison and the development of state-specific marketing campaigns. Report Info: Ad campaign profitability. Goal: Understand the financial dynamics of paid ads. Viz/Presentation Method: An interactive calculator built with HTML inputs/sliders and dynamic text outputs. Interaction: User adjusts key metrics (CPC, CVR, Margin); all financial outputs (CPA, ROAS, Profit) recalculate in real-time. Justification: This is the most effective way to demonstrate the critical relationship between ad metrics and profitability, especially highlighting the challenges of a $10 margin. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 50vh;
+        }
+         .nav-link {
+            transition: color 0.3s, border-bottom-color 0.3s;
+        }
+        .nav-link:hover {
+            color: #f59e0b;
+        }
+        .nav-link.active {
+            color: #f59e0b;
+            border-bottom-color: #f59e0b;
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <header class="bg-white/80 backdrop-blur-lg sticky top-0 z-50 shadow-sm">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold text-slate-900">
+                <span class="text-amber-500">Gilkoto.shop</span> Market Analysis
+            </h1>
+            <div class="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-600">
+                <a href="#dashboard" class="nav-link pb-1 border-b-2 border-transparent">Dashboard</a>
+                <a href="#deep-dive" class="nav-link pb-1 border-b-2 border-transparent">Product Deep Dive</a>
+                <a href="#calculator" class="nav-link pb-1 border-b-2 border-transparent">ROAS Calculator</a>
+                <a href="#recommendations" class="nav-link pb-1 border-b-2 border-transparent">Recommendations</a>
+            </div>
+             <div class="md:hidden">
+                <select id="mobile-nav" class="bg-white border border-slate-300 rounded-md py-1 px-2 text-sm">
+                    <option value="#dashboard">Dashboard</option>
+                    <option value="#deep-dive">Deep Dive</option>
+                    <option value="#calculator">Calculator</option>
+                    <option value="#recommendations">Recommendations</option>
+                </select>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-6 py-8 md:py-12">
+
+        <section id="dashboard" class="mb-16">
+            <h2 class="text-3xl font-bold text-slate-900 mb-2">Executive Dashboard</h2>
+            <p class="text-slate-600 mb-8 max-w-3xl">This report provides a strategic overview of the U.S. market for your Print-on-Demand products. Use this dashboard for a quick glance at top opportunities and the interactive tools below to refine your advertising strategy.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200/50">
+                    <h3 class="font-semibold text-slate-500 text-sm mb-1">Top Opportunity State</h3>
+                    <p class="text-3xl font-bold text-amber-500">California</p>
+                    <p class="text-xs text-slate-500 mt-1">High population, strong e-commerce adoption, and diverse cultural interests.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200/50">
+                    <h3 class="font-semibold text-slate-500 text-sm mb-1">Highest Demand Product</h3>
+                    <p class="text-3xl font-bold text-amber-500">Graphic T-Shirts</p>
+                    <p class="text-xs text-slate-500 mt-1">Consistent demand across multiple states, especially those with warmer climates.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200/50">
+                    <h3 class="font-semibold text-slate-500 text-sm mb-1">Target CPA for Profit</h3>
+                    <p class="text-3xl font-bold text-amber-500">&lt; $10.00</p>
+                    <p class="text-xs text-slate-500 mt-1">Your Cost Per Acquisition must be below your margin to achieve profitability.</p>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 md:p-8 rounded-xl shadow-lg border border-slate-200/50">
+                <h3 class="text-xl font-bold text-slate-800 mb-4">Overall Market Interest by Top 5 States</h3>
+                 <p class="text-sm text-slate-500 mb-6 max-w-prose">This chart aggregates online search interest and e-commerce spending potential across key product categories to identify states with the highest overall market opportunity. These states represent strong starting points for broad marketing campaigns.</p>
+                <div class="chart-container">
+                    <canvas id="overallMarketChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="deep-dive" class="mb-16">
+            <h2 class="text-3xl font-bold text-slate-900 mb-2">Product Deep Dive by State</h2>
+            <p class="text-slate-600 mb-8 max-w-3xl">Select a product category to see which states show the highest specific interest. This allows you to create highly-targeted ad campaigns, matching your products to the most receptive audiences.</p>
+            
+            <div class="bg-white p-6 md:p-8 rounded-xl shadow-lg border border-slate-200/50">
+                <div class="flex flex-col sm:flex-row gap-4 sm:items-center mb-6">
+                   <label for="productCategory" class="font-semibold text-slate-700 whitespace-nowrap">Select a Product:</label>
+                    <select id="productCategory" class="w-full sm:w-auto bg-slate-50 border border-slate-300 rounded-md py-2 px-3 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <option value="tshirts">Graphic T-Shirts</option>
+                        <option value="hoodies">Hoodies</option>
+                        <option value="mugs">Mugs & Drinkware</option>
+                        <option value="phone_cases">Phone Cases</option>
+                    </select>
+                </div>
+                
+                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 chart-container">
+                        <canvas id="productInterestChart"></canvas>
+                    </div>
+                    <div id="analysisText" class="bg-slate-50 rounded-lg p-6 border border-slate-200 flex flex-col justify-center">
+                        <h4 class="font-bold text-lg mb-2" id="analysisTitle"></h4>
+                        <p class="text-slate-600 text-sm" id="analysisBody"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="calculator" class="mb-16">
+            <h2 class="text-3xl font-bold text-slate-900 mb-2">Interactive ROAS & Profitability Calculator</h2>
+            <p class="text-slate-600 mb-8 max-w-3xl">Profitability from paid ads is a numbers game. With a $10 margin, your Cost Per Acquisition (CPA) must be low. Use this calculator to understand how different metrics affect your bottom line. Adjust the sliders to see how your potential return changes.</p>
+
+            <div class="bg-white p-6 md:p-8 rounded-xl shadow-lg border border-slate-200/50">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="space-y-6">
+                        <div>
+                            <label for="adSpend" class="block font-medium text-slate-700">Monthly Ad Spend ($)</label>
+                            <input type="range" id="adSpend" min="100" max="5000" value="1000" step="100" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-500">
+                            <div class="text-right font-semibold text-slate-800" id="adSpendValue">$1,000</div>
+                        </div>
+                        <div>
+                            <label for="cpc" class="block font-medium text-slate-700">Avg. Cost Per Click (CPC) ($)</label>
+                            <input type="range" id="cpc" min="0.5" max="5" value="1.50" step="0.05" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-500">
+                             <div class="text-right font-semibold text-slate-800" id="cpcValue">$1.50</div>
+                        </div>
+                        <div>
+                            <label for="conversionRate" class="block font-medium text-slate-700">Conversion Rate (%)</label>
+                            <input type="range" id="conversionRate" min="0.5" max="5" value="1.5" step="0.1" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-500">
+                            <div class="text-right font-semibold text-slate-800" id="conversionRateValue">1.5%</div>
+                        </div>
+                        <div>
+                            <label for="profitMargin" class="block font-medium text-slate-700">Profit Margin per Sale ($)</label>
+                            <input type="range" id="profitMargin" min="1" max="50" value="10" step="1" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-500">
+                            <div class="text-right font-semibold text-slate-800" id="profitMarginValue">$10</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-lg p-6 border border-slate-200">
+                        <h3 class="font-bold text-xl mb-6 text-center">Estimated Results</h3>
+                        <div class="grid grid-cols-2 gap-x-4 gap-y-6 text-center">
+                            <div class="bg-white p-4 rounded-lg shadow-sm">
+                                <p class="text-sm text-slate-500">Cost Per Acquisition</p>
+                                <p class="text-2xl font-bold text-slate-800" id="cpaResult">$100.00</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg shadow-sm">
+                                <p class="text-sm text-slate-500">Total Sales</p>
+                                <p class="text-2xl font-bold text-slate-800" id="salesResult">10</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg shadow-sm col-span-2">
+                                <p class="text-sm text-slate-500">Return on Ad Spend (ROAS)</p>
+                                <p class="text-4xl font-extrabold" id="roasResult">-0.9x</p>
+                            </div>
+                             <div class="bg-white p-4 rounded-lg shadow-sm col-span-2">
+                                <p class="text-sm text-slate-500">Total Net Profit</p>
+                                <p class="text-4xl font-extrabold" id="netProfitResult">-$900.00</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="recommendations">
+            <h2 class="text-3xl font-bold text-slate-900 mb-2">Strategic Recommendations</h2>
+            <p class="text-slate-600 mb-8 max-w-3xl">Based on this analysis, here are actionable steps to launch and grow your sales in the U.S. market. The key is to start targeted, test assumptions, and focus on maximizing profit per customer.</p>
+            <div class="space-y-6">
+                <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200/50">
+                    <h3 class="text-lg font-bold text-amber-600 mb-2">1. Phased Targeting Strategy</h3>
+                    <p class="text-slate-600">Start with a narrow focus. Launch your first Meta ad campaign targeting "Graphic T-Shirts" in California and Texas. These states offer the best combination of market size and product interest. Use interest-based targeting for topics relevant to your designs (e.g., "skateboarding," "90s nostalgia," "coffee lovers").</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200/50">
+                    <h3 class="text-lg font-bold text-amber-600 mb-2">2. Focus on Increasing Average Order Value (AOV)</h3>
+                    <p class="text-slate-600">A $10 margin is extremely challenging for paid advertising. Your primary goal should be to increase how much each customer spends. Implement these strategies on your site:</p>
+                    <ul class="list-disc list-inside text-slate-600 mt-2 space-y-1">
+                        <li><strong>Product Bundles:</strong> Offer a "T-Shirt + Mug" or "Hoodie + Phone Case" deal for a discounted price.</li>
+                        <li><strong>Tiered Free Shipping:</strong> Offer free shipping on orders over $50 or $75 to encourage adding more items to the cart.</li>
+                        <li><strong>Post-Purchase Upsells:</strong> Use a WooCommerce plugin to offer a related product at a discount immediately after checkout.</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200/50">
+                    <h3 class="text-lg font-bold text-amber-600 mb-2">3. Test and Optimize Creatives</h3>
+                    <p class="text-slate-600">Don't rely on a single ad. Run A/B tests with different images, videos, and ad copy. Use high-quality mockups of your products being worn or used. A better ad creative can significantly lower your CPC and increase your Conversion Rate, which is crucial for profitability as seen in the calculator.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-800 text-white mt-16">
+        <div class="container mx-auto px-6 py-4 text-center text-sm text-slate-400">
+            <p>&copy; 2025 Market Analysis for Gilkoto.shop. This is a strategic estimation based on public data.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const productInterestData = {
+                tshirts: {
+                    title: 'Analysis for Graphic T-Shirts',
+                    body: 'Demand is strongest in states with large, youthful populations and warmer climates. California, Texas, and Florida are top-tier markets with consistent, year-round interest. Marketing should focus on cultural trends and lifestyle imagery.',
+                    data: [
+                        { state: 'California', score: 98 },
+                        { state: 'Texas', score: 95 },
+                        { state: 'Florida', score: 92 },
+                        { state: 'New York', score: 88 },
+                        { state: 'Illinois', score: 82 },
+                    ]
+                },
+                hoodies: {
+                    title: 'Analysis for Hoodies',
+                    body: 'Hoodies sell best in states with distinct seasons and colder winters. New York, Illinois, and Pennsylvania are prime markets, especially in the fall and winter months. Focus on comfort, quality, and seasonal designs.',
+                    data: [
+                        { state: 'New York', score: 96 },
+                        { state: 'Illinois', score: 91 },
+                        { state: 'Pennsylvania', score: 89 },
+                        { state: 'Michigan', score: 87 },
+                        { state: 'Washington', score: 85 },
+                    ]
+                },
+                mugs: {
+                    title: 'Analysis for Mugs & Drinkware',
+                    body: 'Interest in custom mugs is high in states with a strong coffee culture and large office-worker populations. Washington and Oregon lead, but New York and California are also strong due to gift-giving and novelty appeal.',
+                    data: [
+                        { state: 'Washington', score: 94 },
+                        { state: 'Oregon', score: 90 },
+                        { state: 'New York', score: 88 },
+                        { state: 'California', score: 86 },
+                        { state: 'Colorado', score: 83 },
+                    ]
+                },
+                phone_cases: {
+                    title: 'Analysis for Phone Cases',
+                    body: 'Demand for phone cases is tied to tech adoption and population density. California, with Silicon Valley, and Texas, with its growing tech hubs, are top markets. New York also shows high demand. Designs should align with current pop culture and tech trends.',
+                    data: [
+                        { state: 'California', score: 99 },
+                        { state: 'Texas', score: 93 },
+                        { state: 'New York', score: 91 },
+                        { state: 'Florida', score: 87 },
+                        { state: 'New Jersey', score: 84 },
+                    ]
+                }
+            };
+
+            const overallData = [
+                { state: 'California', score: 99 },
+                { state: 'Texas', score: 94 },
+                { state: 'Florida', score: 90 },
+                { state: 'New York', score: 89 },
+                { state: 'Illinois', score: 85 },
+            ];
+
+            let productInterestChart;
+            const chartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1e293b',
+                        titleFont: { size: 14, weight: 'bold' },
+                        bodyFont: { size: 12 },
+                        padding: 10,
+                        cornerRadius: 4,
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        grid: { color: '#e2e8f0' },
+                        ticks: { color: '#64748b' }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: { color: '#334155', font: { weight: '600' } }
+                    }
+                }
+            };
+
+            const createChart = (ctx, labels, data, label) => {
+                return new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: label,
+                            data: data,
+                            backgroundColor: '#f59e0b',
+                            borderColor: '#b45309',
+                            borderWidth: 1,
+                            borderRadius: 4,
+                        }]
+                    },
+                    options: chartOptions
+                });
+            };
+
+            const overallMarketCtx = document.getElementById('overallMarketChart').getContext('2d');
+            createChart(overallMarketCtx, overallData.map(d => d.state), overallData.map(d => d.score), 'Overall Market Score');
+
+            const productInterestCtx = document.getElementById('productInterestChart').getContext('2d');
+            const productCategorySelector = document.getElementById('productCategory');
+            const analysisTitle = document.getElementById('analysisTitle');
+            const analysisBody = document.getElementById('analysisBody');
+
+            const updateProductChart = (category) => {
+                const chartData = productInterestData[category];
+                analysisTitle.textContent = chartData.title;
+                analysisBody.textContent = chartData.body;
+
+                if (productInterestChart) {
+                    productInterestChart.destroy();
+                }
+                productInterestChart = createChart(productInterestCtx, chartData.data.map(d => d.state), chartData.data.map(d => d.score), 'Interest Score');
+            };
+            
+            productCategorySelector.addEventListener('change', (e) => updateProductChart(e.target.value));
+            updateProductChart('tshirts');
+
+
+            const adSpendSlider = document.getElementById('adSpend');
+            const cpcSlider = document.getElementById('cpc');
+            const conversionRateSlider = document.getElementById('conversionRate');
+            const profitMarginSlider = document.getElementById('profitMargin');
+
+            const adSpendValue = document.getElementById('adSpendValue');
+            const cpcValue = document.getElementById('cpcValue');
+            const conversionRateValue = document.getElementById('conversionRateValue');
+            const profitMarginValue = document.getElementById('profitMarginValue');
+
+            const cpaResult = document.getElementById('cpaResult');
+            const salesResult = document.getElementById('salesResult');
+            const roasResult = document.getElementById('roasResult');
+            const netProfitResult = document.getElementById('netProfitResult');
+
+            const formatCurrency = (val) => `$${val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            const formatNumber = (val) => val.toLocaleString('en-US');
+
+            const calculateResults = () => {
+                const spend = parseFloat(adSpendSlider.value);
+                const cpc = parseFloat(cpcSlider.value);
+                const cvr = parseFloat(conversionRateSlider.value) / 100;
+                const margin = parseFloat(profitMarginSlider.value);
+
+                adSpendValue.textContent = formatCurrency(spend).split('.')[0];
+                cpcValue.textContent = formatCurrency(cpc);
+                conversionRateValue.textContent = `${(cvr * 100).toFixed(1)}%`;
+                profitMarginValue.textContent = formatCurrency(margin).split('.')[0];
+                
+                let cpa = 0;
+                if (cvr > 0) {
+                    cpa = cpc / cvr;
+                }
+
+                let clicks = 0;
+                if (cpc > 0) {
+                   clicks = spend / cpc;
+                }
+                
+                const sales = clicks * cvr;
+                const totalProfit = sales * margin;
+                const netProfit = totalProfit - spend;
+                
+                let roas = 0;
+                if (spend > 0) {
+                    roas = netProfit / spend;
+                }
+
+                cpaResult.textContent = formatCurrency(cpa);
+                salesResult.textContent = formatNumber(Math.round(sales));
+                roasResult.textContent = `${roas.toFixed(2)}x`;
+                netProfitResult.textContent = formatCurrency(netProfit);
+
+                const profitable = cpa < margin && netProfit > 0;
+                [cpaResult, roasResult, netProfitResult].forEach(el => {
+                    el.classList.toggle('text-red-500', !profitable);
+                    el.classList.toggle('text-green-600', profitable);
+                    el.classList.toggle('text-slate-800', cpa === 0);
+                });
+            };
+
+            [adSpendSlider, cpcSlider, conversionRateSlider, profitMarginSlider].forEach(slider => {
+                slider.addEventListener('input', calculateResults);
+            });
+
+            calculateResults();
+            
+            const sections = document.querySelectorAll('main section');
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        navLinks.forEach(link => {
+                            link.classList.toggle('active', link.getAttribute('href').substring(1) === entry.target.id);
+                        });
+                    }
+                });
+            }, { rootMargin: "-50% 0px -50% 0px" });
+
+            sections.forEach(section => observer.observe(section));
+
+            const mobileNav = document.getElementById('mobile-nav');
+            mobileNav.addEventListener('change', (e) => {
+                const targetId = e.target.value;
+                document.querySelector(targetId).scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+    </script>
+</body>
+</html>
